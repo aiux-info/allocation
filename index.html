@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10期経営シミュレーション｜AiUX</title>
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border-color: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      /* Accent Colors: M (Marketing/Sales) vs IT (Infrastructure/Engine) */
+      --m-color: #EA580C;
+      --m-light: #FFF7ED;
+      --m-border: #FDBA74;
+
+      --it-color: #1E3A8A;
+      --it-light: #EFF6FF;
+      --it-border: #93C5FD;
+
+      --positive: #059669;
+      --positive-bg: #ECFDF5;
+      --negative: #DC2626;
+      --negative-bg: #FEF2F2;
+      --warning: #B45309;
+      --warning-bg: #FFFBEB;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    @media (max-width: 540px) {
+      .brand h1 {
+        font-size: 0.94rem;
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+      flex: 1;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kpi-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    @media (max-width: 480px) {
+      .kpi-value {
+        font-size: 1.12rem;
+      }
+    }
+
+    .kpi-sub {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .val-pos { color: var(--positive); }
+    .val-neg { color: var(--negative); }
+    .val-it { color: var(--it-color); }
+    .val-warn { color: var(--warning); }
+
+    /* Progress Bar for 10 Periods */
+    .period-track {
+      display: flex;
+      gap: 3px;
+      margin-top: 7px;
+    }
+
+    .period-pip {
+      height: 5px;
+      flex: 1;
+      border-radius: 99px;
+      background: var(--border-color);
+      transition: background 0.2s ease;
+    }
+
+    .period-pip.done {
+      background: var(--text-primary);
+    }
+
+    .period-pip.current {
+      background: var(--m-color);
+    }
+
+    /* Section Card */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 480px) {
+      .panel {
+        padding: 14px;
+      }
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--border-color);
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    /* Briefing Reports */
+    .briefing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .briefing-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+    }
+
+    .report-card {
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      border: 1px solid var(--border-color);
+    }
+
+    .report-sales {
+      background: var(--m-light);
+      border-color: var(--m-border);
+    }
+
+    .report-it {
+      background: var(--it-light);
+      border-color: var(--it-border);
+    }
+
+    .report-role {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .report-sales .report-role { color: var(--m-color); }
+    .report-it .report-role { color: var(--it-color); }
+
+    .report-text {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.55;
+    }
+
+    /* Status Modifiers / Active Flags */
+    .active-modifiers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .active-modifiers:empty {
+      display: none;
+    }
+
+    .mod-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mod-good {
+      background: var(--positive-bg);
+      color: var(--positive);
+      border: 1px solid #A7F3D0;
+    }
+
+    .mod-bad {
+      background: var(--negative-bg);
+      color: var(--negative);
+      border: 1px solid #FECACA;
+    }
+
+    .mod-warn {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid #FDE68A;
+    }
+
+    /* Allocation Controls */
+    .alloc-boxes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .alloc-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .alloc-box.m-box {
+      background: var(--m-light);
+      border-color: var(--m-border);
+    }
+
+    .alloc-box.it-box {
+      background: var(--it-light);
+      border-color: var(--it-border);
+    }
+
+    .alloc-box-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .m-box .alloc-box-title { color: var(--m-color); }
+    .it-box .alloc-box-title { color: var(--it-color); }
+
+    .alloc-amount {
+      font-size: 1.45rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    @media (max-width: 480px) {
+      .alloc-amount {
+        font-size: 1.25rem;
+      }
+    }
+
+    .m-box .alloc-amount { color: var(--m-color); }
+    .it-box .alloc-amount { color: var(--it-color); }
+
+    .alloc-desc {
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    /* Visual Split Bar */
+    .split-bar-wrap {
+      height: 12px;
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+      background: var(--border-color);
+      margin-bottom: 14px;
+    }
+
+    .split-m {
+      background: var(--m-color);
+      transition: width 0.15s ease;
+    }
+
+    .split-it {
+      background: var(--it-color);
+      transition: width 0.15s ease;
+    }
+
+    /* Custom Range Slider */
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .step-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .step-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .step-btn:active {
+      background: #E2E8F0;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    /* Mobile-friendly Quick Allocation Presets */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 540px) {
+      .preset-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .preset-btn {
+      padding: 9px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      line-height: 1.25;
+      touch-action: manipulation;
+    }
+
+    .preset-btn:hover {
+      background: #E2E8F0;
+    }
+
+    .preset-btn.active {
+      background: var(--text-primary);
+      color: #FFFFFF;
+      border-color: var(--text-primary);
+    }
+
+    .preset-sub {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 500;
+      opacity: 0.8;
+      margin-top: 1px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--text-primary);
+      color: #FFFFFF;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+      box-shadow: var(--shadow-md);
+      touch-action: manipulation;
+    }
+
+    .btn-primary:hover {
+      background: #1E293B;
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    /* End of Period Statement Panel */
+    .statement-panel {
+      border: 2px solid var(--text-primary);
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+    }
+
+    .ledger-table td {
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .ledger-table td:last-child {
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .ledger-table tr.total-row td {
+      border-top: 2px solid var(--text-primary);
+      border-bottom: none;
+      padding-top: 12px;
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+
+    .event-outcome-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+    .outcome-neutral {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    .outcome-success {
+      background: var(--positive-bg);
+      border: 1px solid #A7F3D0;
+      color: #065F46;
+    }
+
+    .outcome-danger {
+      background: var(--negative-bg);
+      border: 1px solid #FECACA;
+      color: #991B1B;
+    }
+
+    .outcome-warn {
+      background: var(--warning-bg);
+      border: 1px solid #FDE68A;
+      color: #92400E;
+    }
+
+    .shareholder-box {
+      background: #0F172A;
+      color: #F8FAFC;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .shareholder-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #94A3B8;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .shareholder-quote {
+      font-size: 0.9rem;
+      font-weight: 500;
+      line-height: 1.55;
+    }
+
+    /* Final Results Screen */
+    .archetype-banner {
+      background: #0F172A;
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .rank-pill {
+      background: #FFFFFF;
+      color: #0F172A;
+      border-radius: var(--radius-md);
+      padding: 10px 18px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .rank-pill-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .rank-pill-grade {
+      font-size: 2.2rem;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .grade-S { color: #059669; }
+    .grade-A { color: #1E3A8A; }
+    .grade-B { color: #D97706; }
+    .grade-C { color: #64748B; }
+    .grade-D { color: #DC2626; }
+
+    .archetype-sub {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #94A3B8;
+      letter-spacing: 0.06em;
+      margin-bottom: 5px;
+    }
+
+    .archetype-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .archetype-desc {
+      font-size: 0.88rem;
+      color: #CBD5E1;
+      line-height: 1.6;
+      max-width: 680px;
+    }
+
+    .chart-container {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    .chart-legend {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-line-icon {
+      display: inline-flex;
+      align-items: center;
+      position: relative;
+      width: 22px;
+      height: 12px;
+    }
+
+    .legend-line-icon::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2.5px;
+      background: #0F172A;
+      transform: translateY(-50%);
+    }
+
+    .legend-line-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #059669;
+      border: 1.5px solid #FFFFFF;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 0 0 1px #0F172A;
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .swatch-m {
+      background: rgba(234, 88, 12, 0.32);
+      border: 1px solid rgba(234, 88, 12, 0.5);
+    }
+
+    .swatch-it {
+      background: rgba(30, 58, 138, 0.28);
+      border: 1px solid rgba(30, 58, 138, 0.45);
+    }
+
+    .history-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 14px;
+    }
+
+    .history-table {
+      width: 100%;
+      min-width: 560px;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    .history-table th, .history-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border-color);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-table th:first-child, .history-table td:first-child,
+    .history-table th:last-child, .history-table td:last-child {
+      text-align: left;
+    }
+
+    .history-table th {
+      color: var(--text-muted);
+      font-weight: 700;
+      background: var(--bg-subtle);
+    }
+
+    /* Rules Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      max-width: 540px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-card h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .modal-card p, .modal-card li {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      line-height: 1.55;
+    }
+
+    .modal-card ul {
+      padding-left: 18px;
+      margin-bottom: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Footer */
+    .app-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px 16px 32px;
+      border-top: 1px solid var(--border-color);
+      margin-top: 16px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .footer-logo-svg {
+      display: block;
+      fill: var(--text-primary);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>10期経営シミュレーション｜資本配分戦略</h1>
+      </div>
+      <div class="header-actions">
+        <span class="badge">通常版・固定シナリオ</span>
+        <button type="button" class="btn-ghost" id="btn-rules">プレイガイド</button>
+        <button type="button" class="btn-ghost" id="btn-reset-top">リセット</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Top KPI Dashboard -->
+    <section class="kpi-grid" aria-label="経営指標ダッシュボード">
+      <div class="kpi-card">
+        <div class="kpi-label">
+          <span>進行フェーズ</span>
+          <span id="kpi-period-badge">10%</span>
+        </div>
+        <div class="kpi-value" id="kpi-period">第 1 期 <span style="font-size:0.8rem;font-weight:600;color:var(--text-muted)">/ 10期</span></div>
+        <div class="period-track" id="period-track"></div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label"><span>累積利益</span></div>
+        <div class="kpi-value" id="kpi-cum-profit">0 万円</div>
+        <div class="kpi-sub" id="kpi-last-delta">基礎収益 +300万 / 固定費 -600万</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label"><span>M売上レバレッジ</span></div>
+        <div class="kpi-value val-it" id="kpi-multiplier">1.25 倍</div>
+        <div class="kpi-sub" id="kpi-base-rev">ストック売上: +300 万円/期</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label"><span>IT基盤スコア / 商流比</span></div>
+        <div class="kpi-value val-it" id="kpi-it-level">Lv.1 <span style="font-size:0.8rem;font-weight:600;color:var(--text-muted)">(0)</span></div>
+        <div class="kpi-sub" id="kpi-it-status">初期構成（保守費 0万円）</div>
+      </div>
+    </section>
+
+    <!-- PHASE 1: Start of Period Briefing & Allocation -->
+    <div id="view-allocation">
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>期首ブリーフィング</span>
+          </div>
+          <span class="badge" id="briefing-tag">第 1 期 期首ブリーフィング</span>
+        </div>
+
+        <div class="briefing-grid">
+          <div class="report-card report-sales">
+            <div class="report-role">● 営業</div>
+            <div class="report-text" id="report-sales-text"></div>
+          </div>
+          <div class="report-card report-it">
+            <div class="report-role">■ IT担当</div>
+            <div class="report-text" id="report-it-text"></div>
+          </div>
+        </div>
+
+        <div class="active-modifiers" id="active-modifiers"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>今期の資本配分（予算：1,000 万円）</span>
+          </div>
+          <span class="badge">100万円単位で配分</span>
+        </div>
+
+        <div class="alloc-boxes">
+          <div class="alloc-box m-box">
+            <div class="alloc-box-title">M：マーケティング・営業</div>
+            <div class="alloc-amount" id="disp-m-amount">600 万円</div>
+            <div class="alloc-desc" id="disp-m-est">見込M売上: +750 万円（倍率 1.25x）</div>
+          </div>
+          <div class="alloc-box it-box">
+            <div class="alloc-box-title">IT：システム・インフラ基盤</div>
+            <div class="alloc-amount" id="disp-it-amount">400 万円</div>
+            <div class="alloc-desc" id="disp-it-est">基盤スコア +400 → 来期倍率 1.45x</div>
+          </div>
+        </div>
+
+        <div class="split-bar-wrap" aria-hidden="true">
+          <div class="split-m" id="split-bar-m" style="width: 60%;"></div>
+          <div class="split-it" id="split-bar-it" style="width: 40%;"></div>
+        </div>
+
+        <div class="slider-row">
+          <button type="button" class="step-btn" id="btn-more-m" title="Mを100万円増やす" aria-label="Mを100万円増やす">M+</button>
+          <input type="range" id="alloc-slider" min="0" max="1000" step="100" value="400" aria-label="ITへの配分比率" />
+          <button type="button" class="step-btn" id="btn-more-it" title="ITを100万円増やす" aria-label="ITを100万円増やす">IT+</button>
+        </div>
+
+        <div class="preset-grid" id="preset-grid">
+          <button type="button" class="preset-btn" data-it="200">800 : 200<span class="preset-sub">M攻勢</span></button>
+          <button type="button" class="preset-btn" data-it="400">600 : 400<span class="preset-sub">小口堅実</span></button>
+          <button type="button" class="preset-btn" data-it="500">500 : 500<span class="preset-sub">均等配分</span></button>
+          <button type="button" class="preset-btn" data-it="600">400 : 600<span class="preset-sub">基盤強化</span></button>
+          <button type="button" class="preset-btn" data-it="800">200 : 800<span class="preset-sub">集中構築</span></button>
+        </div>
+
+        <button type="button" class="btn-primary" id="btn-commit">
+          この配分で期を進める（期末決算へ）
+        </button>
+      </section>
+    </div>
+
+    <!-- PHASE 2: End of Period Financial Statement -->
+    <div id="view-statement" class="hidden">
+      <section class="panel statement-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span id="stmt-title">第 1 期 期末決算報告</span>
+          </div>
+          <span class="badge" id="stmt-alloc-badge">配分 M:600万 / IT:400万</span>
+        </div>
+
+        <div class="event-outcome-box" id="stmt-outcome-box"></div>
+
+        <table class="ledger-table">
+          <tbody>
+            <tr>
+              <td>M（営業・販促）による売上 <span id="stmt-mult-note" style="font-size:0.75rem;color:var(--text-muted)"></span></td>
+              <td id="stmt-m-rev">+750 万円</td>
+            </tr>
+            <tr>
+              <td>既存・ストック基礎売上</td>
+              <td id="stmt-base-rev">+300 万円</td>
+            </tr>
+            <tr>
+              <td>特別損益（イベント・緊急対応など）</td>
+              <td id="stmt-extra-pnl">0 万円</td>
+            </tr>
+            <tr id="stmt-legacy-row" class="hidden">
+              <td>過剰投資（オーバースペック）維持費</td>
+              <td class="val-warn" id="stmt-legacy-cost">-0 万円</td>
+            </tr>
+            <tr>
+              <td>期中固定運営費</td>
+              <td class="val-neg">-600 万円</td>
+            </tr>
+            <tr class="total-row">
+              <td>当期純利益</td>
+              <td id="stmt-net-profit">+450 万円</td>
+            </tr>
+            <tr>
+              <td style="font-weight:700;color:var(--text-secondary)">これまでの累積利益</td>
+              <td id="stmt-cum-profit" style="font-size:1.02rem;">+450 万円</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="shareholder-box">
+          <div class="shareholder-label">SHAREHOLDER FEEDBACK｜株主からのコメント</div>
+          <div class="shareholder-quote" id="stmt-shareholder"></div>
+        </div>
+
+        <button type="button" class="btn-primary" id="btn-next-period">
+          第 2 期へ進む
+        </button>
+      </section>
+    </div>
+
+    <!-- PHASE 3: Final Evaluation (After Period 10) -->
+    <div id="view-final" class="hidden">
+      <div class="archetype-banner">
+        <div>
+          <div class="archetype-sub">10 PERIODS EXECUTIVE EVALUATION｜最終経営評価</div>
+          <div class="archetype-title" id="final-archetype-title">真のキャピタル・アロケーター</div>
+          <div class="archetype-desc" id="final-archetype-desc"></div>
+        </div>
+        <div class="rank-pill">
+          <div class="rank-pill-label">RANK</div>
+          <div class="rank-pill-grade grade-S" id="final-rank-grade">S</div>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><span>10期の業績・資本配分推移</span></div>
+          <span class="badge" id="final-score-badge">最終累積利益: +10,000 万円</span>
+        </div>
+
+        <div class="chart-container" id="final-chart"></div>
+
+        <div class="chart-legend" aria-label="グラフ凡例">
+          <span class="legend-item">
+            <span class="legend-line-icon" aria-hidden="true"><span class="legend-line-dot"></span></span>
+            <span>累積利益（万円）</span>
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch swatch-m" aria-hidden="true"></span>
+            <span>M配分</span>
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch swatch-it" aria-hidden="true"></span>
+            <span>IT配分</span>
+          </span>
+        </div>
+
+        <div class="history-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>期</th>
+                <th>配分(M:IT)</th>
+                <th>ITスコア</th>
+                <th>当期利益</th>
+                <th>累積利益</th>
+                <th>出来事・状態</th>
+              </tr>
+            </thead>
+            <tbody id="final-history-body"></tbody>
+          </table>
+        </div>
+
+        <div style="margin-top: 18px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn-primary" id="btn-restart-final">
+            もう一度プレイする（同じシナリオで再挑戦）
+          </button>
+          <button type="button" class="btn-ghost" id="btn-export-csv">
+            結果をCSVで保存
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <span>Powered by</span>
+    <span class="footer-brand">
+      <svg class="footer-logo-svg" width="16" height="16" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="34" cy="18" r="12"/>
+        <rect x="25" y="36" width="18" height="58" rx="5"/>
+        <rect x="60" y="8" width="18" height="58" rx="5"/>
+        <circle cx="69" cy="80" r="12"/>
+      </svg>
+      <span>AiUX</span>
+    </span>
+  </footer>
+
+  <!-- Play Guide Modal -->
+  <div class="modal-backdrop" id="modal-rules" role="dialog" aria-modal="true" aria-labelledby="modal-rules-title">
+    <div class="modal-card">
+      <h2 id="modal-rules-title">プレイガイド</h2>
+      <ul>
+        <li><strong>目的：</strong> 全10期で、毎期 <strong>1,000万円</strong> を <strong>M（営業・集客）</strong> と <strong>IT（システム基盤）</strong> に配分し、累積利益を最大化する（Sランク目標：<strong>+1億円以上</strong>）。</li>
+        <li><strong>基本の力学：</strong>
+          <ul>
+            <li><strong>M（営業）：</strong> 売上を作る原動力。削りすぎると機会損失となり利益が下がる。</li>
+            <li><strong>IT（基盤）：</strong> Mの効率を上げ、事故を防ぐ効果がある。投資しすぎると現場で使いきれず、過剰投資（オーバースペック）のため維持費が増える。</li>
+          </ul>
+        </li>
+        <li><strong>シナリオ：</strong> 大口案件の獲得、競合の攻勢、サイバー攻撃、法規制への対応、市場の追い風という同じ10期の展開を体験する。イベントの発生時期は毎回固定されている。</li>
+        <li><strong>判断のヒント：</strong> 営業とIT担当者の報告、これまでの投資履歴、現在の経営状態を踏まえて配分を判断する。イベントの結果は投資配分によって変わる。</li>
+      </ul>
+      <button type="button" class="btn-primary" id="btn-close-rules">閉じる</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const TOTAL_PERIODS = 10;
+      const BUDGET_PER_PERIOD = 1000; // 1,000万円
+      const STEP_UNIT = 100; // 100万円刻み
+      const FIXED_COST = 600; // 600万円/期
+      const INITIAL_BASE_REV = 300; // 300万円/期
+
+      // Game State
+      let state = {};
+
+      // DOM Elements
+      const el = {
+        kpiPeriod: document.getElementById("kpi-period"),
+        kpiPeriodBadge: document.getElementById("kpi-period-badge"),
+        periodTrack: document.getElementById("period-track"),
+        kpiCumProfit: document.getElementById("kpi-cum-profit"),
+        kpiLastDelta: document.getElementById("kpi-last-delta"),
+        kpiMultiplier: document.getElementById("kpi-multiplier"),
+        kpiBaseRev: document.getElementById("kpi-base-rev"),
+        kpiItLevel: document.getElementById("kpi-it-level"),
+        kpiItStatus: document.getElementById("kpi-it-status"),
+
+        viewAllocation: document.getElementById("view-allocation"),
+        viewStatement: document.getElementById("view-statement"),
+        viewFinal: document.getElementById("view-final"),
+
+        briefingTag: document.getElementById("briefing-tag"),
+        reportSalesText: document.getElementById("report-sales-text"),
+        reportItText: document.getElementById("report-it-text"),
+        activeModifiers: document.getElementById("active-modifiers"),
+
+        dispMAmount: document.getElementById("disp-m-amount"),
+        dispMEst: document.getElementById("disp-m-est"),
+        dispItAmount: document.getElementById("disp-it-amount"),
+        dispItEst: document.getElementById("disp-it-est"),
+        splitBarM: document.getElementById("split-bar-m"),
+        splitBarIt: document.getElementById("split-bar-it"),
+        allocSlider: document.getElementById("alloc-slider"),
+        btnMoreM: document.getElementById("btn-more-m"),
+        btnMoreIt: document.getElementById("btn-more-it"),
+        presetBtns: document.querySelectorAll(".preset-btn"),
+        btnCommit: document.getElementById("btn-commit"),
+
+        stmtTitle: document.getElementById("stmt-title"),
+        stmtAllocBadge: document.getElementById("stmt-alloc-badge"),
+        stmtOutcomeBox: document.getElementById("stmt-outcome-box"),
+        stmtMultNote: document.getElementById("stmt-mult-note"),
+        stmtMRev: document.getElementById("stmt-m-rev"),
+        stmtBaseRev: document.getElementById("stmt-base-rev"),
+        stmtExtraPnl: document.getElementById("stmt-extra-pnl"),
+        stmtLegacyRow: document.getElementById("stmt-legacy-row"),
+        stmtLegacyCost: document.getElementById("stmt-legacy-cost"),
+        stmtNetProfit: document.getElementById("stmt-net-profit"),
+        stmtCumProfit: document.getElementById("stmt-cum-profit"),
+        stmtShareholder: document.getElementById("stmt-shareholder"),
+        btnNextPeriod: document.getElementById("btn-next-period"),
+
+        finalArchetypeTitle: document.getElementById("final-archetype-title"),
+        finalArchetypeDesc: document.getElementById("final-archetype-desc"),
+        finalRankGrade: document.getElementById("final-rank-grade"),
+        finalScoreBadge: document.getElementById("final-score-badge"),
+        finalChart: document.getElementById("final-chart"),
+        finalHistoryBody: document.getElementById("final-history-body"),
+        btnRestartFinal: document.getElementById("btn-restart-final"),
+        btnExportCsv: document.getElementById("btn-export-csv"),
+
+        btnRules: document.getElementById("btn-rules"),
+        btnResetTop: document.getElementById("btn-reset-top"),
+        modalRules: document.getElementById("modal-rules"),
+        btnCloseRules: document.getElementById("btn-close-rules")
+      };
+
+      // Format Money (万円単位、1億円以上も読みやすく整形オプション対応)
+      function formatYen(val, showSign = false) {
+        const rounded = Math.round(val);
+        const absStr = Math.abs(rounded).toLocaleString("ja-JP");
+        if (rounded > 0) return (showSign ? "+" : "") + absStr + " 万円";
+        if (rounded < 0) return "-" + absStr + " 万円";
+        return "0 万円";
+      }
+
+      // Compute Multiplier from IT Score (10x scaled IT Score: 0 to 10000)
+      function getMultiplier(itScore, efficiencyBonus) {
+        const baseMult = 1.25 + (itScore / 2000) + (Math.sqrt(Math.max(0, itScore)) * 0.015);
+        return Number((baseMult * efficiencyBonus).toFixed(2));
+      }
+
+      // Compute IT Level label
+      function getItLevel(itScore) {
+        if (itScore >= 3600) return "Lv.5";
+        if (itScore >= 2600) return "Lv.4";
+        if (itScore >= 1700) return "Lv.3";
+        if (itScore >= 800) return "Lv.2";
+        return "Lv.1";
+      }
+
+      // Compute Over-investment (Overspec) maintenance penalty
+      function getLegacyMetrics(itScore, cumM) {
+        const ratio = itScore / Math.max(600, cumM);
+        if (ratio <= 1.15) {
+          return { isLegacy: false, maintenanceCost: 0, ratio };
+        }
+        const excess = itScore - (cumM * 1.15);
+        const maintenanceCost = Math.min(2400, Math.round(excess * 0.25 / 10) * 10);
+        return { isLegacy: maintenanceCost > 0, maintenanceCost, ratio };
+      }
+
+      // Event Scenario Definitions
+      const EVENT_POOL = [
+        {
+          id: "enterprise_deal",
+          salesReport: "大手クライアントから大型案件の引き合いが来ています。今期中に営業リソースを厚く張れれば、一気に大型契約を奪取できる好機です！",
+          itReport: "現行の処理能力では、大型案件を受注すると業務負荷が限界を超えます。先に基盤へ投資して受け皿を整えるべき局面です。",
+          resolve: function (m, it, st) {
+            if (m >= 600 && st.itScore >= 1400) {
+              st.baseRevenue += 450;
+              return {
+                type: "success",
+                extraPnl: 1200,
+                note: "大口案件受注成功(+1,200万/ストック+450万)",
+                detail: "【大口案件の獲得に成功】十分なIT基盤（スコア " + st.itScore + "）が整っていたため、営業攻勢が見事に結実。一時一時金 +1,200万円に加え、来期以降のストック売上が +450万円/期 上積みされました。"
+              };
+            }
+            if (m >= 600 && st.itScore < 1400) {
+              st.outageNext = true;
+              return {
+                type: "danger",
+                extraPnl: 600,
+                note: "大口無理やり受注(システム負荷限界)",
+                detail: "【強行受注によるシステム限界】IT基盤（スコア " + st.itScore + "）が追いつかないまま大型案件を受注したため、現場のシステムがパンク寸前に陥りました。一時売上は立ちましたが、来期は深刻な処理遅延と機会損失が発生します。"
+              };
+            }
+            if (it >= 600) {
+              return {
+                type: "neutral",
+                extraPnl: 0,
+                note: "大口見送り・基盤強化優先",
+                detail: "【大型案件の見送りと基盤整備】無理な受注を控え、システム基盤の増強を優先しました。大型案件の機会損失はありましたが、組織の安定性は確実に高まっています。"
+              };
+            }
+            return {
+              type: "warn",
+              extraPnl: -300,
+              note: "商談失注・機会損失(-300万)",
+              detail: "【競合への商談流出（機会損失）】営業推進力・基盤準備ともに中途半端となり、大手案件は競合他社へ流れました。提案コスト分（-300万円）の損失となりました。"
+            };
+          }
+        },
+        {
+          id: "cyber_threat",
+          salesReport: "新規リードの獲得単価が安定しており、広告・営業予算を投下すれば順調にトップラインを伸ばせる市場環境です。",
+          itReport: "業界全体で高度なサイバー攻撃の兆候が観測されています。今期中にセキュリティと監視基盤を厚く補強しないと重大事故のリスクがあります。",
+          resolve: function (m, it, st) {
+            if (it >= 600 || st.itScore >= 2400) {
+              return {
+                type: "success",
+                extraPnl: -400,
+                note: "サイバー攻撃遮断(-400万)",
+                detail: "【サイバー攻撃の検知・遮断に成功】期間中に標的型攻撃を受けましたが、厚いIT投資と堅牢な基盤により被害を未然に防ぎました（緊急監視コスト -400万円のみで完了）。"
+              };
+            }
+            return {
+              type: "danger",
+              extraPnl: -4800,
+              note: "大規模情報漏洩(-4,800万)",
+              detail: "【大規模情報漏洩が発生】セキュリティ投資が不十分な状態で攻撃を受け、顧客情報の流出とサービス停止が発生。賠償・復旧・信頼失墜により -4,800万円 の特別損失を計上しました。"
+            };
+          }
+        },
+        {
+          id: "competitor_push",
+          salesReport: "有力な競合他社が値下げキャンペーンと攻勢を仕掛けてきました。今期は営業・販促で正面から防衛しないと既存顧客を奪われます！",
+          itReport: "システム稼働率は安定しています。短期的な売上防衛と並行しつつ、中長期の効率を落とさないバランスが求められます。",
+          resolve: function (m, it, st) {
+            if (m >= 700) {
+              return {
+                type: "success",
+                extraPnl: 200,
+                note: "競合攻勢を撃退(+200万)",
+                detail: "【顧客基盤の防衛に成功】営業・販促へ重点配分（M " + m + "万円）したことで競合の切り崩しを跳ね返し、逆に乗り換え顧客を獲得しました（+200万円）。"
+              };
+            }
+            st.baseRevenue = Math.max(100, st.baseRevenue - 300);
+            return {
+              type: "danger",
+              extraPnl: -600,
+              note: "競合に顧客流出(ストック-300万/期)",
+              detail: "【競合への顧客流出（機会損失）】営業防衛ライン（M 700万円以上）に届かず、解約が相次ぎました。一時損失 -600万円に加え、継続ストック売上が -300万円/期 減少しました。"
+            };
+          }
+        },
+        {
+          id: "regulatory_shift",
+          salesReport: "既存顧客からの追加発注が堅調です。大きな波乱はなく、営業予算を投下すれば素直に売上が積み上がる見通しです。",
+          itReport: "業界の新たなデータ連携・法規制基準の適用が目前に迫っています。今期中にシステム改修を済ませれば業務効率が一段階跳ね上がります。",
+          resolve: function (m, it, st) {
+            if (it >= 500 || st.itScore >= 2800) {
+              st.efficiencyBonus = Number((st.efficiencyBonus * 1.25).toFixed(2));
+              return {
+                type: "success",
+                extraPnl: 300,
+                note: "新基準即応(効率1.25倍)",
+                detail: "【新基準への即時対応に成功】法規制・データ標準化へ迅速に対応したことで取引先からの評価が向上し、補助金 +300万円 と M売上レバレッジ 1.25倍 の恒久ボーナスを獲得しました。"
+              };
+            }
+            return {
+              type: "danger",
+              extraPnl: -2400,
+              note: "法規制対応遅れ(-2,400万)",
+              detail: "【法規制対応の遅延ペナルティ】システム改修が間に合わず、外部ベンダーへの緊急スポット委託費用および対応遅延ペナルティとして -2,400万円 の損失が発生しました。"
+            };
+          }
+        },
+        {
+          id: "market_tailwind",
+          salesReport: "市場全体に強い追い風が吹いています！今期は営業・マーケティングのアクセルを踏み込むほど、普段以上のリターンが期待できます。",
+          itReport: "インフラの負荷にはまだ余裕があります。過剰投資（オーバースペック）にならない範囲で、商流の拡大に歩調を合わせるのが合理的です。",
+          resolve: function (m, it, st) {
+            const bonus = Math.round(m * 0.45);
+            if (m >= 700) {
+              return {
+                type: "success",
+                extraPnl: bonus,
+                note: "市場追い風を最大化(+" + bonus.toLocaleString("ja-JP") + "万)",
+                detail: "【好機を捉えた積極投資】市場の追い風に合わせてMへ大胆に配分したことで、通常収益に加えて +" + bonus.toLocaleString("ja-JP") + "万円 のキャンペーン超過利益を獲得しました。"
+              };
+            }
+            return {
+              type: "neutral",
+              extraPnl: bonus,
+              note: "追い風を一部獲得(+" + bonus.toLocaleString("ja-JP") + "万)",
+              detail: "【堅実な追い風取り込み】市場環境の好転により +" + bonus.toLocaleString("ja-JP") + "万円 の追加収益を得ましたが、M配分を抑えたため一部の商機は取り逃しました。"
+            };
+          }
+        }
+      ];
+
+      // Normal Period Briefings
+      const NORMAL_BRIEFINGS = [
+        {
+          sales: "市場環境は落ち着いています。新規開拓と既存フォローのバランスを取りつつ、基盤の強さに応じた着実な売上が見込めます。",
+          it: "システムは正常稼働中です。今後の大型案件や外部リスクに備え、商流とのバランスを見ながら基盤スコアを積み上げておきたいところです。"
+        },
+        {
+          sales: "引き合いは安定していますが、競合の動きも静かではありません。商流を細らせすぎると機会損失につながるため一定のM配分が必要です。",
+          it: "インフラ負荷は適正範囲です。IT投資を積み増せば来期以降のM売上レバレッジが向上しますが、Mが伴わない過剰投資には注意が必要です。"
+        },
+        {
+          sales: "既存顧客の稼働は良好です。そろそろシステム基盤の厚みを活かして営業攻勢をかけるか、もう一段土台を固めるかの判断どころです。",
+          it: "データ処理パイプラインの自動化が進んでいます。基盤スコアが高まるほど、同じ営業予算から生み出せる利益率が大きく伸びます。"
+        }
+      ];
+
+      // Employee memory: reports reflect investment history and recent incidents, not a guaranteed event forecast.
+      function buildEmployeeBriefing() {
+        const last = state.history[state.history.length - 1];
+        const recent = state.history.slice(-3);
+        const avgM = recent.length ? recent.reduce((a, h) => a + h.m, 0) / recent.length : 600;
+        const avgIT = recent.length ? recent.reduce((a, h) => a + h.it, 0) / recent.length : 400;
+        const mLevel = state.cumM;
+        const itLevel = state.itScore;
+        const salesLines = [];
+        const itLines = [];
+        const currentEvent = state.schedule[state.period];
+        // In the tutorial scenario, current-period reports provide a consistent decision cue.
+        // The employee-memory lines below add context from prior management decisions.
+        if (currentEvent) {
+          salesLines.push(currentEvent.salesReport);
+          itLines.push(currentEvent.itReport);
+        }
+
+        // Sales: growth-oriented, evaluates whether management has backed sales activity.
+        if (last && last.eventId === "cyber_threat" && last.outcomeType === "danger") {
+          salesLines.push("情報漏洩の影響で、顧客からの問い合わせが続いています。まずは信頼回復に人員を割かせてください。");
+        } else if (last && last.eventId === "enterprise_deal" && last.outcomeType === "success") {
+          salesLines.push("前期の大型案件が動き始めました。ここで営業活動を緩めず、追加案件につなげたいです。");
+        } else if (last && last.eventId === "competitor_push" && last.outcomeType === "danger") {
+          salesLines.push("競合に顧客を奪われた影響が残っています。既存顧客へのフォローを強化させてください。");
+        } else if (avgM >= 700) {
+          salesLines.push("ここ数期の営業投資で顧客接点が増えています。この勢いを維持できれば、さらに案件を積み上げられます。");
+        } else if (avgM <= 300) {
+          salesLines.push("営業活動に十分な予算を回せていません。商談の掘り起こしにも限界が見え始めています。");
+        } else if (mLevel >= 2500) {
+          salesLines.push("これまでの営業投資で顧客基盤は育ってきました。そろそろ成果を売上として回収したいところです。");
+        } else {
+          salesLines.push("引き合いはありますが、競合も動いています。営業リソースを細らせすぎないようお願いします。");
+        }
+        if (state.employeeTrust.sales <= -2) {
+          salesLines.push("営業予算を抑える判断が続いています。現場としては、このままでは目標達成が難しいと感じています。");
+        } else if (itLevel < 1000 && mLevel >= 1800) {
+          salesLines.push("案件は増えています。受注後の処理体制については、IT部門と調整していただきたいです。");
+        } else if (last && last.netProfit < 0) {
+          salesLines.push("前期は厳しい結果でしたが、営業としては次の商機を逃したくありません。");
+        }
+
+        // IT: stability-oriented, reacts to accumulated capacity and past management choices.
+        if (last && last.eventId === "cyber_threat" && last.outcomeType === "success") {
+          itLines.push("前期の攻撃は検知・遮断できました。対策は機能しましたが、監視と更新を続ける予算は必要です。");
+        } else if (last && last.eventId === "cyber_threat" && last.outcomeType === "danger") {
+          itLines.push("前期の情報漏洩について、復旧と再発防止を進めています。以前から申し上げていた対策不足が表面化しました。");
+        } else if (last && last.eventId === "enterprise_deal" && last.outcomeType === "danger") {
+          itLines.push("大型案件の処理負荷が残っています。現場は何とか回していますが、追加受注には今のままでは対応できません。");
+        } else if (itLevel < 800) {
+          itLines.push("現状のインフラは最低限の構成です。通常業務は動いていますが、障害や攻撃に耐えられる余力は十分ではありません。");
+        } else if (itLevel >= 3000 && mLevel < 1800) {
+          itLines.push("インフラはかなり整ってきました。一方、現状の商流では設備を活かしきれていない部分もあります。");
+        } else if (itLevel >= 2000) {
+          itLines.push("これまでの増強で処理能力に余裕が出ています。今後は安定稼働を維持しながら、事業拡大を支えます。");
+        } else {
+          itLines.push("通常稼働は維持していますが、急な負荷増加やセキュリティ事故への備えには、まだ改善の余地があります。");
+        }
+        if (state.employeeTrust.it <= -2) {
+          itLines.push("必要な増強予算が認められない状態が続いています。事故が起きた際、現場だけでは責任を負いきれません。");
+        } else if (avgIT <= 200 && state.period >= 3) {
+          itLines.push("IT予算が抑えられる状態が続いています。問題が起きてからでは、復旧コストも時間も余計にかかります。");
+        } else if (avgIT >= 700 && avgM <= 300) {
+          itLines.push("基盤強化は進みました。ただ、投資した設備を活かす事業側の動きも必要です。");
+        }
+
+        // Keep each report short: one or two spoken sentences.
+        return { sales: salesLines.slice(0, 2).join(" "), it: itLines.slice(0, 2).join(" ") };
+      }
+
+      // Fixed tutorial scenario: the same events occur in the same periods every run.
+      // 2: enterprise opportunity -> 4: competitor pressure -> 5: cyber incident
+      // -> 7: regulatory response -> 9: market tailwind.
+      function buildFixedScenario() {
+        const byId = Object.fromEntries(EVENT_POOL.map(event => [event.id, event]));
+        return {
+          2: byId.enterprise_deal,
+          4: byId.competitor_push,
+          5: byId.cyber_threat,
+          7: byId.regulatory_shift,
+          9: byId.market_tailwind
+        };
+      }
+
+      // Initialize / Reset Game
+      function initGame() {
+        const schedule = buildFixedScenario();
+
+        state = {
+          period: 1,
+          cumProfit: 0,
+          itScore: 0,
+          cumM: 0,
+          baseRevenue: INITIAL_BASE_REV,
+          efficiencyBonus: 1.0,
+          outageNext: false,
+          selectedIt: 400, // Default: M 600万 : IT 400万
+          schedule,
+          history: [],
+          employeeTrust: { sales: 0, it: 0 },
+          lastDeltaText: "基礎収益 +300万 / 固定費 -600万"
+        };
+
+        renderPeriodTrack();
+        renderAllocationView();
+      }
+
+      // Render 10-period progress bar
+      function renderPeriodTrack() {
+        el.periodTrack.innerHTML = "";
+        for (let i = 1; i <= TOTAL_PERIODS; i++) {
+          const pip = document.createElement("div");
+          pip.className = "period-pip";
+          if (i < state.period) pip.classList.add("done");
+          else if (i === state.period) pip.classList.add("current");
+          el.periodTrack.appendChild(pip);
+        }
+      }
+
+      // Update Top KPI Strip
+      function updateKpiDashboard() {
+        const displayPeriod = Math.min(state.period, TOTAL_PERIODS);
+        el.kpiPeriod.innerHTML = `第 ${displayPeriod} 期 <span style="font-size:0.8rem;font-weight:600;color:var(--text-muted)">/ ${TOTAL_PERIODS}期</span>`;
+        el.kpiPeriodBadge.textContent = `${Math.round(((displayPeriod - 1) / TOTAL_PERIODS) * 100)}%`;
+        if (state.period > TOTAL_PERIODS) {
+          el.kpiPeriodBadge.textContent = "完了";
+        }
+
+        el.kpiCumProfit.textContent = formatYen(state.cumProfit, state.cumProfit > 0);
+        el.kpiCumProfit.className = "kpi-value " + (state.cumProfit > 0 ? "val-pos" : state.cumProfit < 0 ? "val-neg" : "");
+        el.kpiLastDelta.textContent = state.lastDeltaText;
+
+        const mult = getMultiplier(state.itScore, state.efficiencyBonus);
+        el.kpiMultiplier.textContent = `${mult.toFixed(2)} 倍`;
+        el.kpiBaseRev.textContent = `ストック売上: ${formatYen(state.baseRevenue, true)}/期`;
+
+        const legacy = getLegacyMetrics(state.itScore, state.cumM);
+        el.kpiItLevel.innerHTML = `${getItLevel(state.itScore)} <span style="font-size:0.8rem;font-weight:600;color:var(--text-muted)">(${state.itScore.toLocaleString("ja-JP")})</span>`;
+        if (legacy.isLegacy) {
+          el.kpiItStatus.textContent = `過剰投資維持費 -${legacy.maintenanceCost.toLocaleString("ja-JP")}万円/期`;
+          el.kpiItStatus.className = "kpi-sub val-warn";
+        } else {
+          el.kpiItStatus.textContent = state.itScore === 0 ? "初期構成（保守費 0万円）" : `適正バランス（保守費 0万円）`;
+          el.kpiItStatus.className = "kpi-sub";
+        }
+      }
+
+      // Update Allocation Slider & Preview Labels
+      function updateAllocationControls() {
+        const itVal = state.selectedIt;
+        const mVal = BUDGET_PER_PERIOD - itVal;
+
+        el.allocSlider.value = itVal;
+        el.dispMAmount.textContent = `${mVal.toLocaleString("ja-JP")} 万円`;
+        el.dispItAmount.textContent = `${itVal.toLocaleString("ja-JP")} 万円`;
+
+        el.splitBarM.style.width = `${(mVal / BUDGET_PER_PERIOD) * 100}%`;
+        el.splitBarIt.style.width = `${(itVal / BUDGET_PER_PERIOD) * 100}%`;
+
+        const currentMult = getMultiplier(state.itScore, state.efficiencyBonus);
+        const estMRev = Math.round(mVal * currentMult);
+        el.dispMEst.textContent = `見込M売上: +${estMRev.toLocaleString("ja-JP")} 万円（倍率 ${currentMult.toFixed(2)}x）`;
+
+        const nextItScore = state.itScore + itVal;
+        const nextMult = getMultiplier(nextItScore, state.efficiencyBonus);
+        el.dispItEst.textContent = `基盤スコア +${itVal.toLocaleString("ja-JP")} → 来期倍率 ${nextMult.toFixed(2)}x`;
+
+        el.presetBtns.forEach(btn => {
+          const presetIt = Number(btn.getAttribute("data-it"));
+          btn.classList.toggle("active", presetIt === itVal);
+        });
+      }
+
+      // Render Phase 1: Briefing & Allocation Screen
+      function renderAllocationView() {
+        el.viewAllocation.classList.remove("hidden");
+        el.viewStatement.classList.add("hidden");
+        el.viewFinal.classList.add("hidden");
+
+        renderPeriodTrack();
+        updateKpiDashboard();
+
+        el.briefingTag.textContent = `第 ${state.period} 期 期首ブリーフィング`;
+
+        const briefing = buildEmployeeBriefing();
+        el.reportSalesText.textContent = briefing.sales;
+        el.reportItText.textContent = briefing.it;
+
+        // Active status tags
+        el.activeModifiers.innerHTML = "";
+        if (state.outageNext) {
+          const tag = document.createElement("span");
+          tag.className = "mod-tag mod-bad";
+          tag.textContent = "🚨 前期強行受注によるシステム処理遅延（M売上効率低下中・要IT補強）";
+          el.activeModifiers.appendChild(tag);
+        }
+        const legacy = getLegacyMetrics(state.itScore, state.cumM);
+        if (legacy.isLegacy) {
+          const tag = document.createElement("span");
+          tag.className = "mod-tag mod-warn";
+          tag.textContent = `⚠ 過剰投資（オーバースペック維持費 -${legacy.maintenanceCost.toLocaleString("ja-JP")}万円/期）`;
+          el.activeModifiers.appendChild(tag);
+        }
+        if (state.baseRevenue > INITIAL_BASE_REV) {
+          const tag = document.createElement("span");
+          tag.className = "mod-tag mod-good";
+          tag.textContent = `✓ 大口契約ストック稼働中（基礎売上 +${state.baseRevenue.toLocaleString("ja-JP")}万円/期）`;
+          el.activeModifiers.appendChild(tag);
+        }
+        if (state.efficiencyBonus > 1.0) {
+          const tag = document.createElement("span");
+          tag.className = "mod-tag mod-good";
+          tag.textContent = `✓ 新基準対応ボーナス適用中（M効率 ${state.efficiencyBonus.toFixed(2)}倍）`;
+          el.activeModifiers.appendChild(tag);
+        }
+
+        updateAllocationControls();
+      }
+
+      // Generate Shareholder Feedback based on period outcome
+      function buildShareholderComment(netProfit, m, it, outcomeType) {
+        if (outcomeType === "danger") {
+          return "「現場の警告サインと投資配分の噛み合わせが甘かったと言わざるを得ません。失った信頼とキャッシュをどう立て直すか、次期の舵取りを注視しています。」";
+        }
+        if (netProfit >= 2000) {
+          return "「見事な資本配分です。構築した基盤の上で営業レバレッジが強烈に機能しており、理想的なキャッシュ創出力を示しています。」";
+        }
+        if (netProfit >= 700) {
+          return "「着実な利益成長を評価します。リスクを抑えつつ投資対効果を引き出せており、次の勝負どころに向けた余力が育っています。」";
+        }
+        if (netProfit >= 0) {
+          return "「黒字は確保しましたが、資本の投下効率としてはまだ伸ばす余地があります。守り一辺倒にならず、好機では大胆にギアを切り替えてください。」";
+        }
+        return "「先行投資や固定費が利益を圧迫しています。基盤スコアを蓄えただけで終わらせず、必ず商流（M）の拡大で回収してください。」";
+      }
+
+      // Commit Period Allocation & Calculate Financial Statement
+      function commitPeriod() {
+        const it = state.selectedIt;
+        const m = BUDGET_PER_PERIOD - it;
+
+        // Current period multiplier before adding this period's IT
+        let activeMult = getMultiplier(state.itScore, state.efficiencyBonus);
+        let multNote = `(倍率 ${activeMult.toFixed(2)}x)`;
+
+        // Apply outage penalty if triggered in previous period
+        if (state.outageNext) {
+          activeMult = Number((activeMult * 0.6).toFixed(2));
+          multNote = `(処理遅延により低下 ${activeMult.toFixed(2)}x)`;
+          state.outageNext = false;
+        }
+
+        // Opportunity loss penalty when M is starved (<= 100万円)
+        let opportunityPenalty = 0;
+        if (m === 0) {
+          opportunityPenalty = -450;
+        } else if (m === 100) {
+          opportunityPenalty = -200;
+        }
+
+        const mRevenue = Math.round(m * activeMult);
+        const baseRevenue = state.baseRevenue;
+
+        // Update cumulative scores
+        state.itScore += it;
+        state.cumM += m;
+
+        // Resolve scheduled event or normal operation
+        let outcomeType = "neutral";
+        let extraPnl = opportunityPenalty;
+        let historyNote = "通常運営";
+        let eventSummary = "大きな外部トラブルはなく、計画通りのオペレーションを実行しました。";
+
+        if (opportunityPenalty < 0) {
+          outcomeType = "warn";
+          historyNote = `機会損失(${opportunityPenalty.toLocaleString("ja-JP")}万)`;
+          eventSummary = `【営業リソース不足による機会損失】今期のM配分を極端に絞ったため、既存商談のフォロー漏れや機会損失（${opportunityPenalty.toLocaleString("ja-JP")}万円）が発生しました。`;
+        }
+
+        const ev = state.schedule[state.period];
+        if (ev) {
+          const res = ev.resolve(m, it, state);
+          outcomeType = res.type;
+          extraPnl += res.extraPnl;
+          historyNote = res.note;
+          eventSummary = res.detail;
+        }
+
+        // Over-investment (Overspec) maintenance cost
+        const legacyAfter = getLegacyMetrics(state.itScore, state.cumM);
+        const legacyCost = legacyAfter.maintenanceCost;
+        if (legacyAfter.isLegacy && outcomeType === "neutral") {
+          outcomeType = "warn";
+          historyNote = `過剰投資維持費(-${legacyCost.toLocaleString("ja-JP")}万)`;
+          eventSummary = `【過剰投資（オーバースペック）の発生】実際の商流（累積M: ${state.cumM.toLocaleString("ja-JP")}万）に対してIT基盤（スコア ${state.itScore.toLocaleString("ja-JP")}）が先行しすぎており、現場で使いきれない機能の維持費（-${legacyCost.toLocaleString("ja-JP")}万円）が発生しています。`;
+        }
+
+        // Net Profit & Cumulative Profit
+        const netProfit = mRevenue + baseRevenue + extraPnl - legacyCost - FIXED_COST;
+        state.cumProfit += netProfit;
+        state.lastDeltaText = `前期損益: ${formatYen(netProfit, true)}`;
+
+        // Save history record
+        // Employees remember whether their own function received support and how the period ended.
+        state.employeeTrust.sales = Math.max(-5, Math.min(5, state.employeeTrust.sales + (m >= 600 ? 1 : m <= 300 ? -1 : 0) + (ev && ev.id === "competitor_push" && outcomeType === "danger" ? -1 : 0)));
+        state.employeeTrust.it = Math.max(-5, Math.min(5, state.employeeTrust.it + (it >= 600 ? 1 : it <= 300 ? -1 : 0) + (ev && ev.id === "cyber_threat" && outcomeType === "danger" ? -2 : ev && ev.id === "cyber_threat" && outcomeType === "success" ? 1 : 0)));
+
+        state.history.push({
+          period: state.period,
+          m,
+          it,
+          itScore: state.itScore,
+          netProfit,
+          cumProfit: state.cumProfit,
+          note: historyNote,
+          eventId: ev ? ev.id : null,
+          eventName: ev ? ({ enterprise_deal: "大口案件", cyber_threat: "サイバー攻撃", competitor_push: "競合の攻勢", regulatory_shift: "法規制対応", market_tailwind: "市場の追い風" }[ev.id] || ev.id) : "通常運営",
+          outcomeType,
+          salesTrust: state.employeeTrust.sales,
+          itTrust: state.employeeTrust.it
+        });
+
+        // Render Statement View
+        el.viewAllocation.classList.add("hidden");
+        el.viewStatement.classList.remove("hidden");
+
+        el.stmtTitle.textContent = `第 ${state.period} 期 期末決算報告`;
+        el.stmtAllocBadge.textContent = `配分 M:${m.toLocaleString("ja-JP")}万 / IT:${it.toLocaleString("ja-JP")}万`;
+
+        el.stmtOutcomeBox.className = "event-outcome-box outcome-" + outcomeType;
+        el.stmtOutcomeBox.textContent = eventSummary;
+
+        el.stmtMultNote.textContent = multNote;
+        el.stmtMRev.textContent = formatYen(mRevenue, true);
+        el.stmtBaseRev.textContent = formatYen(baseRevenue, true);
+
+        el.stmtExtraPnl.textContent = formatYen(extraPnl, true);
+        el.stmtExtraPnl.className = extraPnl > 0 ? "val-pos" : extraPnl < 0 ? "val-neg" : "";
+
+        if (legacyCost > 0) {
+          el.stmtLegacyRow.classList.remove("hidden");
+          el.stmtLegacyCost.textContent = `-${legacyCost.toLocaleString("ja-JP")} 万円`;
+        } else {
+          el.stmtLegacyRow.classList.add("hidden");
+        }
+
+        el.stmtNetProfit.textContent = formatYen(netProfit, true);
+        el.stmtNetProfit.className = netProfit >= 0 ? "val-pos" : "val-neg";
+
+        el.stmtCumProfit.textContent = formatYen(state.cumProfit, true);
+        el.stmtCumProfit.className = state.cumProfit >= 0 ? "val-pos" : "val-neg";
+
+        el.stmtShareholder.textContent = buildShareholderComment(netProfit, m, it, outcomeType);
+
+        if (state.period >= TOTAL_PERIODS) {
+          el.btnNextPeriod.textContent = "最終経営評価（10期総括）を見る";
+        } else {
+          el.btnNextPeriod.textContent = `第 ${state.period + 1} 期へ進む`;
+        }
+
+        updateKpiDashboard();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // Advance to Next Period or Final Evaluation
+      function nextPeriod() {
+        if (state.period >= TOTAL_PERIODS) {
+          state.period = TOTAL_PERIODS + 1;
+          renderFinalView();
+        } else {
+          state.period += 1;
+          renderAllocationView();
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // Evaluate Executive Rank & Archetype
+      function evaluateExecutive(finalProfit, history) {
+        const totalIT = history.reduce((acc, h) => acc + h.it, 0);
+        const totalM = history.reduce((acc, h) => acc + h.m, 0);
+
+        // S Rank: +10,000万円 (+1億円) or higher
+        if (finalProfit >= 10000) {
+          return {
+            grade: "S",
+            title: "真のキャピタル・アロケーター",
+            desc: "状況の変化を的確に読み取り、基盤投資と営業攻勢のギアを自在に切り替えました。外部リスクを未然に防ぎながらITレバレッジを最大限に引き出し、10期で1億円を超える圧倒的な企業価値を創出しています。"
+          };
+        }
+
+        // A Rank: +5,500万円 to +9,999万円
+        if (finalProfit >= 5500) {
+          return {
+            grade: "A",
+            title: "堅実なるバランス経営者",
+            desc: "大きな破綻を避けながら安定的に利益を積み上げました。あと一歩、好機における大胆なアクセルとリスク前の先手投資が噛み合えば、Sランク（1億円突破）の領域に到達できます。"
+          };
+        }
+
+        // B Rank: +1,500万円 to +5,499万円
+        if (finalProfit >= 1500) {
+          return {
+            grade: "B",
+            title: "安定志向のオペレーター",
+            desc: "黒字経営は維持したものの、市場機会の取りこぼしや外部イベントへの対応遅れにより、成長ポテンシャルを完全には引き出せませんでした。現場報告の予兆に合わせたメリハリある配分が鍵となります。"
+          };
+        }
+
+        // C Rank: -2,500万円 to +1,499万円
+        if (finalProfit >= -2500) {
+          if (totalIT >= 6500) {
+            return {
+              grade: "C",
+              title: "過剰防衛のインフラ職人",
+              desc: "強固なシステム基盤を構築し外部ショックを跳ね返しましたが、商流（M）が伴わない過剰投資（オーバースペック）によって維持費がかさみ、十分な利益を残せませんでした。基盤を磨いたら、適切なタイミングで営業のアクセルを踏み込みましょう。"
+            };
+          }
+          return {
+            grade: "C",
+            title: "足踏みする現場管理者",
+            desc: "目先の運営に追われ、基盤強化と売上拡大の好循環を作りきれませんでした。序盤に土台を築き、中盤のイベントを乗り越えて終盤に回収する長期シナリオを描きましょう。"
+          };
+        }
+
+        // D Rank: Below -2,500万円
+        if (totalM >= 6500) {
+          return {
+            grade: "D",
+            title: "短期売上偏重のギャンブラー",
+            desc: "システム基盤への投資を軽視して目先の営業（M）に偏重した結果、事故やシステム限界による巨額損失を招きました。持続可能な成長には、商流に見合った基盤投資が不可欠です。"
+          };
+        }
+
+        return {
+          grade: "D",
+          title: "迷走のリストラ候補",
+          desc: "外部環境の変化と投資配分のタイミングが噛み合わず、大幅な累積赤字に陥りました。まずはプレイガイドで力学を確認し、現場のブリーフィングの兆候に合わせて配分を切り替えてみてください。"
+        };
+      }
+
+      // Render SVG Performance & Allocation Chart
+      function renderFinalChart(history) {
+        const width = 760;
+        const height = 250;
+        const padLeft = 68;
+        const padRight = 24;
+        const padTop = 26;
+        const padBottom = 34;
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+
+        const profits = history.map(h => h.cumProfit);
+        const maxVal = Math.max(2000, ...profits);
+        const minVal = Math.min(-1000, ...profits);
+        const range = Math.max(1000, maxVal - minVal);
+
+        const yOf = (val) => padTop + ((maxVal - val) / range) * plotH;
+        const xOf = (idx) => padLeft + (idx / (TOTAL_PERIODS - 1)) * plotW;
+
+        const zeroY = yOf(0);
+        let svg = `<svg viewBox="0 0 ${width} ${height}" style="width:100%;height:auto;display:block;" role="img" aria-label="10期の累積利益と資本配分推移チャート">`;
+
+        // Horizontal grid & zero line
+        svg += `<line x1="${padLeft}" y1="${padTop}" x2="${width - padRight}" y2="${padTop}" stroke="#E2E8F0" stroke-width="1" />`;
+        svg += `<line x1="${padLeft}" y1="${zeroY}" x2="${width - padRight}" y2="${zeroY}" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4" />`;
+        svg += `<line x1="${padLeft}" y1="${height - padBottom}" x2="${width - padRight}" y2="${height - padBottom}" stroke="#E2E8F0" stroke-width="1" />`;
+
+        // Y-axis labels
+        svg += `<text x="${padLeft - 8}" y="${padTop + 4}" text-anchor="end" font-size="11" fill="#64748B">${maxVal.toLocaleString("ja-JP")}万</text>`;
+        svg += `<text x="${padLeft - 8}" y="${zeroY + 4}" text-anchor="end" font-size="11" fill="#475569" font-weight="700">0万</text>`;
+        svg += `<text x="${padLeft - 8}" y="${height - padBottom}" text-anchor="end" font-size="11" fill="#64748B">${minVal.toLocaleString("ja-JP")}万</text>`;
+
+        // Stacked miniature bars at bottom showing M vs IT allocation per period
+        const barMaxH = 38;
+        const barW = 22;
+        history.forEach((h, i) => {
+          const cx = xOf(i);
+          const mH = (h.m / BUDGET_PER_PERIOD) * barMaxH;
+          const itH = (h.it / BUDGET_PER_PERIOD) * barMaxH;
+          const baseBottom = height - padBottom;
+
+          // IT bar (bottom)
+          svg += `<rect x="${cx - barW / 2}" y="${baseBottom - itH}" width="${barW}" height="${itH}" fill="rgba(30, 58, 138, 0.25)" />`;
+          // M bar (top)
+          svg += `<rect x="${cx - barW / 2}" y="${baseBottom - itH - mH}" width="${barW}" height="${mH}" fill="rgba(234, 88, 12, 0.25)" />`;
+
+          // Period X label
+          svg += `<text x="${cx}" y="${height - 10}" text-anchor="middle" font-size="11" fill="#475569" font-weight="600">${h.period}期</text>`;
+        });
+
+        // Polyline for Cumulative Profit
+        const pts = history.map((h, i) => `${xOf(i)},${yOf(h.cumProfit)}`).join(" ");
+        svg += `<polyline fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />`;
+
+        // Data dots & value labels
+        history.forEach((h, i) => {
+          const cx = xOf(i);
+          const cy = yOf(h.cumProfit);
+          const dotColor = h.cumProfit >= 0 ? "#059669" : "#DC2626";
+          const labelY = h.cumProfit >= 0 ? cy - 10 : cy + 18;
+          const signStr = h.cumProfit > 0 ? "+" : "";
+
+          svg += `<circle cx="${cx}" cy="${cy}" r="5" fill="${dotColor}" stroke="#FFFFFF" stroke-width="2" />`;
+          svg += `<text x="${cx}" y="${labelY}" text-anchor="middle" font-size="11" font-weight="800" fill="${dotColor}">${signStr}${h.cumProfit.toLocaleString("ja-JP")}</text>`;
+        });
+
+        svg += `</svg>`;
+        el.finalChart.innerHTML = svg;
+      }
+
+      // Render Phase 3: Final Evaluation Screen
+      function renderFinalView() {
+        el.viewAllocation.classList.add("hidden");
+        el.viewStatement.classList.add("hidden");
+        el.viewFinal.classList.remove("hidden");
+
+        renderPeriodTrack();
+        updateKpiDashboard();
+
+        const evalResult = evaluateExecutive(state.cumProfit, state.history);
+        el.finalArchetypeTitle.textContent = evalResult.title;
+        el.finalArchetypeDesc.textContent = evalResult.desc;
+        el.finalRankGrade.textContent = evalResult.grade;
+        el.finalRankGrade.className = "rank-pill-grade grade-" + evalResult.grade;
+
+        el.finalScoreBadge.textContent = `最終累積利益: ${formatYen(state.cumProfit, true)}`;
+
+        renderFinalChart(state.history);
+
+        el.finalHistoryBody.innerHTML = "";
+        state.history.forEach(h => {
+          const tr = document.createElement("tr");
+          const netCls = h.netProfit >= 0 ? "val-pos" : "val-neg";
+          const cumCls = h.cumProfit >= 0 ? "val-pos" : "val-neg";
+          tr.innerHTML = `
+            <td style="font-weight:700">第${h.period}期</td>
+            <td>${h.m.toLocaleString("ja-JP")} : ${h.it.toLocaleString("ja-JP")}</td>
+            <td>${h.itScore.toLocaleString("ja-JP")}</td>
+            <td class="${netCls}" style="font-weight:700">${formatYen(h.netProfit, true)}</td>
+            <td class="${cumCls}" style="font-weight:700">${formatYen(h.cumProfit, true)}</td>
+            <td style="color:var(--text-secondary)">${h.note}</td>
+          `;
+          el.finalHistoryBody.appendChild(tr);
+        });
+      }
+
+      // Export one completed run for participant comparison.
+      function exportResultsCsv() {
+        if (state.history.length !== TOTAL_PERIODS) return;
+        const headers = ["期", "M投資額(万円)", "IT投資額(万円)", "累積ITスコア", "当期利益(万円)", "累積利益(万円)", "イベント", "結果"];
+        const rows = state.history.map(h => [
+          h.period, h.m, h.it, h.itScore, h.netProfit, h.cumProfit, h.eventName || "通常運営", h.note
+        ]);
+        const quote = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
+        const csv = "\uFEFF" + [headers, ...rows].map(row => row.map(quote).join(",")).join("\r\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "AiUX_10期経営シミュレーション結果.csv";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      // Event Listeners
+      el.allocSlider.addEventListener("input", function () {
+        state.selectedIt = Number(this.value);
+        updateAllocationControls();
+      });
+
+      el.btnMoreM.addEventListener("click", function () {
+        state.selectedIt = Math.max(0, state.selectedIt - STEP_UNIT);
+        updateAllocationControls();
+      });
+
+      el.btnMoreIt.addEventListener("click", function () {
+        state.selectedIt = Math.min(BUDGET_PER_PERIOD, state.selectedIt + STEP_UNIT);
+        updateAllocationControls();
+      });
+
+      el.presetBtns.forEach(btn => {
+        btn.addEventListener("click", function () {
+          state.selectedIt = Number(this.getAttribute("data-it"));
+          updateAllocationControls();
+        });
+      });
+
+      el.btnCommit.addEventListener("click", commitPeriod);
+      el.btnNextPeriod.addEventListener("click", nextPeriod);
+      el.btnRestartFinal.addEventListener("click", initGame);
+      el.btnExportCsv.addEventListener("click", exportResultsCsv);
+
+      el.btnResetTop.addEventListener("click", function () {
+        if (state.period === 1 && state.history.length === 0) {
+          initGame();
+          return;
+        }
+        if (window.confirm("現在の進行状況をリセットして第1期からやり直しますか？")) {
+          initGame();
+        }
+      });
+
+      el.btnRules.addEventListener("click", function () {
+        el.modalRules.classList.add("open");
+      });
+
+      el.btnCloseRules.addEventListener("click", function () {
+        el.modalRules.classList.remove("open");
+      });
+
+      el.modalRules.addEventListener("click", function (e) {
+        if (e.target === el.modalRules) {
+          el.modalRules.classList.remove("open");
+        }
+      });
+
+      // Boot
+      initGame();
+    })();
+  </script>
+</body>
+</html>
